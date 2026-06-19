@@ -1,0 +1,71 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply font-body bg-bgLight text-textColor transition-colors duration-200;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display text-textColor dark:text-white;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  @apply bg-sky-50 dark:bg-bgDark;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-sky-200 dark:bg-slate-800 rounded;
+}
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-sky-300 dark:bg-slate-700;
+}
+
+/* Custom animations and glow orbs */
+.bg-glow-orb {
+  filter: blur(100px);
+  mix-blend-mode: screen;
+}
+
+/* Print Stylesheet for Certificate Page */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  #certificate-print-area,
+  #certificate-print-area * {
+    visibility: visible !important;
+  }
+  #certificate-print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 297mm; /* A4 Landscape Width */
+    height: 210mm; /* A4 Landscape Height */
+    margin: 0;
+    padding: 0;
+    box-shadow: none !important;
+    border: none !important;
+    background: white !important;
+    color: black !important;
+  }
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+}
+
+/* Custom Utilities for micro-interactions */
+.hover-lift {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.hover-lift:hover {
+  transform: translateY(-4px);
+}

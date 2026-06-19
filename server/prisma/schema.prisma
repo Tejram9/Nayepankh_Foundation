@@ -1,0 +1,156 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id                   String                  @id @default(uuid())
+  name                 String
+  email                String                  @unique
+  passwordHash         String
+  phone                String
+  city                 String
+  skills               String                  // Stored as JSON string of array of skills
+  role                 String                  @default("volunteer") // "volunteer" or "admin"
+  profilePhoto         String?
+  bio                  String?
+  isVerified           Boolean                 @default(false)
+  isActive             Boolean                 @default(true)
+  verificationToken    String?
+  resetToken           String?
+  resetTokenExpiry     DateTime?
+  createdAt            DateTime                @default(now())
+  updatedAt            DateTime                @updatedAt
+  
+  // Relations
+  donations            Donation[]
+  eventRegistrations   EventRegistration[]
+  blogPosts            BlogPost[]
+  certificates         Certificate[]           @relation("UserCertificates")
+  issuedCertificates   Certificate[]           @relation("AdminCertificates")
+  internshipApplications InternshipApplication[]
+}
+
+model Donation {
+  id            String   @id @default(uuid())
+  userId        String?  // Nullable for guest donations
+  donorName     String
+  donorEmail    String
+  donorPhone    String
+  panNumber     String?
+  amount        Float
+  transactionId String   @unique
+  status        String   @default("pending") // "success", "pending", "failed"
+  message       String?
+  createdAt     DateTime @default(now())
+  
+  // Relations
+  user          User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
+
+model Event {
+  id             String              @id @default(uuid())
+  title          String
+  description    String
+  date           String              // Store as DD MMM YYYY
+  time           String
+  location       String
+  city           String
+  maxVolunteers  Int
+  imageUrl       String?
+  status         String              @default("upcoming") // "upcoming", "completed", "cancelled"
+  createdAt      DateTime            @default(now())
+  
+  // Relations
+  registrations  EventRegistration[]
+}
+
+model EventRegistration {
+  id        String   @id @default(uuid())
+  eventId   String
+  userId    String
+  hours     Float    @default(0.0)
+  status    String   @default("pending") // "attended", "pending"
+  createdAt DateTime @default(now())
+  
+  // Relations
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@unique([eventId, userId])
+}
+
+model BlogPost {
+  id              String   @id @default(uuid())
+  title           String
+  slug            String   @unique
+  category        String
+  content         String
+  thumbnailUrl    String?
+  authorId        String
+  status          String   @default("draft") // "published", "draft"
+  metaDescription String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  // Relations
+  author          User     @relation(fields: [authorId], references: [id])
+}
+
+model Certificate {
+  id             String   @id @default(uuid())
+  userId         String
+  type           String   // "volunteer", "internship"
+  issuedBy       String
+  startDate      String   // DD MMM YYYY
+  endDate        String   // DD MMM YYYY
+  certificateUrl String
+  createdAt      DateTime @default(now())
+  
+  // Relations
+  user           User     @relation("UserCertificates", fields: [userId], references: [id], onDelete: Cascade)
+  admin          User     @relation("AdminCertificates", fields: [issuedBy], references: [id])
+}
+
+model InternshipApplication {
+  id             String   @id @default(uuid())
+  userId         String
+  roleApplied    String
+  submissionType String   // "report", "project"
+  submissionLink String
+  message        String?
+  status         String   @default("pending") // "pending", "reviewing", "selected", "rejected"
+  createdAt      DateTime @default(now())
+  
+  // Relations
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model GalleryPhoto {
+  id         String   @id @default(uuid())
+  url        String
+  category   String   // "Food Drive", "Education", "Events", "Team"
+  caption    String?
+  uploadedBy String
+  createdAt  DateTime @default(now())
+}
+
+model ContactMessage {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model SiteSettings {
+  id    String @id @default(uuid())
+  key   String @unique
+  value String
+}
