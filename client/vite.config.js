@@ -4,9 +4,10 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
 
-  // Default to root base path for Vercel/Render/Custom domains.
-  // Can be set to a subdirectory path (e.g. /nayepankh-foundation/) via environment variable for GitHub Pages deployment.
-  base: process.env.VITE_BASE_PATH || '/',
+  // GitHub Pages safe base path
+  base: process.env.NODE_ENV === 'production'
+    ? '/nayepankh-foundation/'
+    : '/',
 
   server: {
     port: 5173,
