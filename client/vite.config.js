@@ -4,10 +4,8 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
 
-  // GitHub Pages safe base path
-  base: process.env.NODE_ENV === 'production'
-    ? '/nayepankh-foundation/'
-    : '/',
+  // FIXED BASE PATH (CRITICAL FOR GITHUB PAGES)
+  base: '/nayepankh-foundation/',
 
   server: {
     port: 5173,
